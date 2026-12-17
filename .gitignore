@@ -1,0 +1,4 @@
+exercises/
+.venv/
+__pycache__/
+.env
