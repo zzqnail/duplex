@@ -16,6 +16,7 @@ app = FastAPI()
 def ping():
     return {"message": "pong!"}
 
+
 @app.get("/health/db")
 async def health_db(session: db.SessionDep):
     try:
