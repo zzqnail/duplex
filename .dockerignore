@@ -1,5 +1,6 @@
 exercises/
 .venv/
 __pycache__/
-.env.example 
+.env.example
 .git/
+*.md
