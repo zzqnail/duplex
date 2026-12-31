@@ -4,7 +4,7 @@ from fastapi import FastAPI, HTTPException
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-import db
+from duplex.core import db
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)

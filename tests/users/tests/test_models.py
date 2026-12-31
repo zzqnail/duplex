@@ -4,8 +4,8 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from config import settings
-from models import User
+from duplex.core.config import settings
+from duplex.users.models import User
 
 
 @pytest_asyncio.fixture

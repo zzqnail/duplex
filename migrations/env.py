@@ -6,8 +6,9 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-from config import settings
-from models import Base
+from duplex.core.config import settings
+from duplex.core.models import Base
+from duplex.users import models as users_models  # noqa: F401 - Importing users models for metadata registration
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
