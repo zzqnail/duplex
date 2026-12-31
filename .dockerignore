@@ -1,7 +1,11 @@
-exercises/
 .venv/
-__pycache__/
 .env.example
-.env 
+.env
 .git/
-*.md
+**/*.md
+
+!README.md
+
+__pycache__/
+.pytest_cache/
+.ruff_cache/

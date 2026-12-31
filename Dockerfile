@@ -31,10 +31,12 @@ RUN uv export --no-hashes --all-extras --no-dev --no-emit-project > requirements
 # Copy application code (changes frequently - separate layer)
 COPY . .
 
+RUN uv pip install --system --no-cache --no-deps .
+
 RUN chown -R appuser:appuser /app
 
 USER appuser
 
 EXPOSE 8000
 
-CMD ["fastapi", "run", "main.py", "--port", "8000"]
+CMD ["uvicorn", "duplex.main:app", "--host", "0.0.0.0", "--port", "8000"]
