@@ -51,19 +51,28 @@ flowchart TD
 
 ## Project layout
 
-The current layout is flat. It moves to `src/duplex/` packages at the start of stage 2 (see the roadmap).
+The application is an installable package in `src/duplex/`. `uv sync` installs it in editable mode, so `import duplex` works from anywhere in the virtual environment.
 
 ```
-main.py               FastAPI app and endpoints
-config.py             settings, read from the environment and .env
-db.py                 engine, session factory, SessionDep
-models.py             SQLAlchemy Base (with naming convention) and models
-migrations/           Alembic environment and versions
+src/duplex/
+  main.py             app setup: logging and routers
+  core/
+    config.py         settings, read from the environment and .env
+    db.py             engine, session factory, SessionDep
+    health.py         health check endpoints
+    models.py         SQLAlchemy Base (with naming convention)
+  users/
+    models.py         User model
+migrations/           Alembic environment and versions, shared by all modules
 tests/                pytest tests (run against the dev database, rolled back)
 exercises/            standalone learning exercises
 Dockerfile            API image
 docker-compose.yml    db (Postgres) and api services
 ```
+
+Each new module with models must be imported in `migrations/env.py`. Otherwise autogenerate doesn't see its tables and writes a migration that drops them.
+
+The image contains a copy of the code, so run `docker compose up --build -d` after changing it.
 
 ## Getting started
 
@@ -97,7 +106,7 @@ Requirements: Docker with Compose, uv and Python 3.13.
 
 5. **Check it works:**
    ```
-   curl localhost:8000/ping          # {"message":"pong!"}
+   curl localhost:8000/health/ping   # {"message":"pong!"}
    curl localhost:8000/health/db     # {"status":"healthy"}
    ```
    Interactive API docs are at http://localhost:8000/docs.
@@ -124,7 +133,7 @@ Requirements: Docker with Compose, uv and Python 3.13.
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/ping` | Liveness check |
+| GET | `/health/ping` | Liveness check |
 | GET | `/health/db` | Database check: 200 if reachable, 503 if not |
 
 ## Troubleshooting

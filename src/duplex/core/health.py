@@ -1,8 +1,6 @@
-from fastapi import APIRouter
-
 import logging
 
-from fastapi import HTTPException
+from fastapi import APIRouter, HTTPException
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -10,8 +8,8 @@ from duplex.core import db
 
 router = APIRouter()
 
-logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
 
 @router.get("/ping")
 def ping():

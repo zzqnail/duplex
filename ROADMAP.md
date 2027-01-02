@@ -7,14 +7,14 @@ The plan, progress and decisions for Duplex. Keep it up to date as stages are fi
 | Stage | Topic | Status |
 |---|---|---|
 | 1 | Foundation: container, Postgres, config, migrations, tests | ✅ Done |
-| 2 | Package layout refactor, then auth and users | ⏭️ Next |
+| 2 | Package layout refactor (done), then auth and users | 🚧 In progress |
 | 3 | Channels, DMs and message history over REST | Planned |
 | 4 | Live messaging: WebSocket gateway and event bus | Planned |
 | 5 | Tic-tac-toe inside channels | Planned |
 | 6 | Presence and scaling: Redis, multiple workers | Planned |
 | 7 | Load testing and hardening | Planned |
 
-**Next step:** decide whether to do the package refactor first or go straight to auth. The refactor first is recommended.
+**Next step:** stage 2b, register, log in and log out. Start by deciding on the proposed auth approach below (server-side sessions or JWTs).
 
 ## Decisions
 
@@ -28,6 +28,7 @@ The plan, progress and decisions for Duplex. Keep it up to date as stages are fi
 - **Async all the way:** SQLAlchemy async with asyncpg. No blocking calls inside `async def`; slow CPU work, such as password hashing, goes through `asyncio.to_thread`.
 - **User IDs are UUIDs generated in Python** (`uuid.uuid4`), so an object's ID exists before commit. `uuid.uuid7()` (Python 3.14) is an option if index performance becomes a problem.
 - **Timestamps are set by the database** (`server_default=now()`, `timestamptz`).
+- **One `migrations/` folder** with a single history for all modules, since they share a database and foreign keys cross modules.
 - **Constraint naming convention** on `Base.metadata`, so every constraint has a predictable name (`pk_users`, `uq_users_username`).
 - **One `Base`** for all models, so foreign keys work across modules and Alembic sees every table.
 - **Sessions:** one per request through `SessionDep`, with `expire_on_commit=False`.
@@ -56,8 +57,8 @@ Container, Compose with Postgres, settings, async sessions, the `User` model, Al
   - pytest fixtures, one event loop per test, the identity map and `expunge_all()`
   - `add()` is sync, while `flush()` and `execute()` are awaited; `pytest.raises(IntegrityError)`
 
-### Stage 2: Package layout and auth ⏭️
-**2a. Refactor into packages**, which also removes the `pythonpath` workaround in pytest:
+### Stage 2: Package layout and auth 🚧
+**2a. Refactor into packages** ✅, which also removed the `pythonpath` workaround in pytest. The target layout, with packages added as they get code:
 ```
 src/duplex/
   main.py          app setup only
@@ -70,6 +71,13 @@ src/duplex/
     engine/        pure rules
 ```
 Each module has its own router, service, models and schemas.
+- **Learned:**
+  - `[build-system]`, editable installs and the `src/` layout
+  - models register in `Base.metadata` only when their module is imported, so `env.py` must import each one
+  - one `migrations/` folder, because migrations describe the database, not a module
+  - Docker layer caching: install dependencies before copying the code
+  - `pip install duplex` fetches a package from PyPI; `pip install .` installs this project
+  - `APIRouter` and prefixes; `basicConfig` once in the entry point, `getLogger(__name__)` per module
 
 **2b. Register, log in, log out** with cookie sessions.
 - **Learn:** password hashing (argon2 or bcrypt, run off the event loop), sessions vs JWTs, cookies (`HttpOnly`, `Secure`, `SameSite`), CSRF, `Origin` checks, Pydantic schemas for input and output.
@@ -114,6 +122,4 @@ WebSocket gateway and an in-memory event bus behind an interface.
 
 ## Open cleanups
 
-- `.env.example` uses `POSTGRES_URL` with host `db`. It should be `DATABASE_URL` with host `localhost` (the value tools on your machine use).
-- `pytest` is listed in the main dependencies as well as the dev group. Remove it from the main list with `uv remove pytest`, which leaves the dev group copy.
 - Tests run against the development database. A separate test database is the usual fix once more people or CI are involved.
